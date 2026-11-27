@@ -11,9 +11,16 @@
 /* ==========================================================================
    Base
    ========================================================================== */
-body {
+   body {
     margin: 0;
     font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
 }
 
 /* ==========================================================================
@@ -746,6 +753,24 @@ body {
 .btn-finalizar:disabled {
   background: #A9BEDD;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+   .rodape {
+    width: 100%;
+    text-align: center;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    background: var(--branco);
+    border-top: 1px solid #E2E8F0;
+    color: #555;
+    font-size: 13px;
+}
+
+.rodape p {
+    margin: 4px 0;
 }
 
 @media (max-width: 720px) {

@@ -1,16 +1,17 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from .forms import UsuarioForm
 
 
+@login_required
 def dashboard(request):
     return render(request, 'usuarios/dashboard.html')
 
 
+@login_required
 def painel_usuario(request):
-    if not request.user.is_authenticated:
-        return redirect('login')
-
     tipo = request.user.perfil.tipo
 
     if tipo == 'cliente':
@@ -22,15 +23,16 @@ def painel_usuario(request):
     elif tipo == 'administrador':
         return render(request, 'usuarios/painel_administrador.html')
 
-    return redirect('dashboard')
+    return redirect('tela_inicial')
 
 
 def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('painel_usuario')
+
     if request.method == 'POST':
         email = request.POST.get('email')
         senha = request.POST.get('senha')
-
-        from django.contrib.auth.models import User
 
         usuario_cadastrado = User.objects.filter(
             email__iexact=email
@@ -54,8 +56,10 @@ def login_view(request):
     return render(request, 'usuarios/login.html')
 
 
-
 def cadastro_view(request):
+    if request.user.is_authenticated:
+        return redirect('painel_usuario')
+
     if request.method == 'POST':
         form = UsuarioForm(request.POST)
 
@@ -71,5 +75,3 @@ def cadastro_view(request):
 def logout_view(request):
     logout(request)
     return redirect('login')
-
-

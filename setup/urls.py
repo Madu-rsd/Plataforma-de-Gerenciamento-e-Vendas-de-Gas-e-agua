@@ -22,4 +22,4 @@ urlpatterns = [
     path('', include('usuarios.urls')),
     path('pedidos/', include('pedidos.urls')),
     path('produtos/', include('produtos.urls')),
-]
+] 

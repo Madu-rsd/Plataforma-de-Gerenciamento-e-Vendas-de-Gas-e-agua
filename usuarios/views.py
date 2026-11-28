@@ -12,17 +12,6 @@ def dashboard(request):
 
 @login_required
 def painel_usuario(request):
-    tipo = request.user.perfil.tipo
-
-    if tipo == 'cliente':
-        return render(request, 'usuarios/painel_cliente.html')
-
-    elif tipo == 'entregador':
-        return render(request, 'usuarios/painel_entregador.html')
-
-    elif tipo == 'administrador':
-        return render(request, 'usuarios/painel_administrador.html')
-
     return redirect('tela_inicial')
 
 

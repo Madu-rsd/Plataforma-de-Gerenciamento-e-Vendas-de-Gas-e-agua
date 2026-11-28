@@ -1,104 +1,73 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Produtos{% endblock %}
-
-{% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/produtos.css' %}">
-{% endblock %}
-
 {% block content %}
-<section class="produtos-header">
-    <h1>Nossos Produtos</h1>
-    <p>Escolha os botijões de gás e garrafões de água e monte seu pedido.</p>
-</section>
+<style>
+    .pagina-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .titulo-secao { color: #1e3a8a; border-left: 5px solid #2563eb; padding-left: 12px; margin-bottom: 20px; font-size: 1.5rem; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 35px; }
+    .card-produto { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; }
+    .card-icone { font-size: 2.2rem; margin-bottom: 10px; }
+    .card-titulo { font-size: 1.15rem; font-weight: 700; color: #1e293b; margin: 0 0 6px 0; }
+    .card-desc { font-size: 0.9rem; color: #64748b; margin-bottom: 12px; }
+    .card-preco { font-size: 1.4rem; font-weight: 800; color: #2563eb; margin-bottom: 12px; }
+    .btn-pedir { display: block; text-align: center; background: #2563eb; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600; }
+    .btn-pedir:hover { background: #1d4ed8; }
+    .admin-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-top: 20px; }
+    .admin-box input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-right: 6px; margin-bottom: 6px; }
+    .btn-salvar { background: #16a34a; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-excluir { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+</style>
 
-<section class="produtos-container">
+<div class="pagina-container">
+    <h2 class="titulo-secao">Nossos Produtos</h2>
 
-    <div class="produtos-grid" id="grid-produtos">
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding:12px; background:#fef3c7; border-radius:8px; margin-bottom:15px;">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
 
-        <article class="produto-card" data-id="gas-p13" data-nome="Botijão de Gás P13" data-preco="120.00">
-            <div class="produto-imagem">🔥</div>
-            <h3>Botijão de Gás P13</h3>
-            <p class="produto-descricao">Ideal para uso doméstico (13 kg).</p>
-            <p class="produto-preco">R$ 120,00</p>
-
-            <div class="produto-quantidade">
-                <button type="button" class="btn-qtd" data-acao="diminuir">−</button>
-                <span class="qtd-valor">0</span>
-                <button type="button" class="btn-qtd" data-acao="aumentar">+</button>
+    <div class="cards-grid">
+        {% for produto in produtos %}
+        <div class="card-produto">
+            <div>
+                <div class="card-icone">{% if "Água" in produto.nome or "água" in produto.nome %}💧{% else %}🔥{% endif %}</div>
+                <h3 class="card-titulo">{{ produto.nome }}</h3>
+                <p class="card-desc">{{ produto.descricao }}</p>
             </div>
-
-            <button type="button" class="btn-adicionar">Adicionar ao pedido</button>
-        </article>
-
-        <article class="produto-card" data-id="gas-p45" data-nome="Botijão de Gás P45" data-preco="320.00">
-            <div class="produto-imagem">🔥</div>
-            <h3>Botijão de Gás P45</h3>
-            <p class="produto-descricao">Indicado para comércios (45 kg).</p>
-            <p class="produto-preco">R$ 320,00</p>
-
-            <div class="produto-quantidade">
-                <button type="button" class="btn-qtd" data-acao="diminuir">−</button>
-                <span class="qtd-valor">0</span>
-                <button type="button" class="btn-qtd" data-acao="aumentar">+</button>
+            <div>
+                <div class="card-preco">R$ {{ produto.preco }}</div>
+                <a href="{% url 'pedidos' %}" class="btn-pedir">Pedir Agora</a>
             </div>
-
-            <button type="button" class="btn-adicionar">Adicionar ao pedido</button>
-        </article>
-
-        <article class="produto-card" data-id="agua-20l" data-nome="Garrafão de Água 20L" data-preco="15.00">
-            <div class="produto-imagem">💧</div>
-            <h3>Garrafão de Água 20L</h3>
-            <p class="produto-descricao">Água mineral, retornável.</p>
-            <p class="produto-preco">R$ 15,00</p>
-
-            <div class="produto-quantidade">
-                <button type="button" class="btn-qtd" data-acao="diminuir">−</button>
-                <span class="qtd-valor">0</span>
-                <button type="button" class="btn-qtd" data-acao="aumentar">+</button>
-            </div>
-
-            <button type="button" class="btn-adicionar">Adicionar ao pedido</button>
-        </article>
-
-        <article class="produto-card" data-id="agua-10l" data-nome="Garrafão de Água 10L" data-preco="10.00">
-            <div class="produto-imagem">💧</div>
-            <h3>Garrafão de Água 10L</h3>
-            <p class="produto-descricao">Água mineral, retornável.</p>
-            <p class="produto-preco">R$ 10,00</p>
-
-            <div class="produto-quantidade">
-                <button type="button" class="btn-qtd" data-acao="diminuir">−</button>
-                <span class="qtd-valor">0</span>
-                <button type="button" class="btn-qtd" data-acao="aumentar">+</button>
-            </div>
-
-            <button type="button" class="btn-adicionar">Adicionar ao pedido</button>
-        </article>
-
+        </div>
+        {% endfor %}
     </div>
 
-    <aside class="resumo-pedido" id="resumo-pedido">
-        <h2>Resumo do pedido</h2>
+    {% if user.is_authenticated and user.perfil.tipo == 'admin' or user.is_superuser %}
+    <div class="admin-box">
+        <h3 style="margin-top:0; color:#1e3a8a;">Gerenciamento de Produtos (Administrador)</h3>
+        <form method="POST" action="{% url 'cadastrar_produto' %}" style="margin-bottom: 20px;">
+            {% csrf_token %}
+            <input type="text" name="nome" placeholder="Nome do produto" required>
+            <input type="text" name="descricao" placeholder="Descrição">
+            <input type="number" step="0.01" name="preco" placeholder="Preço (Ex: 110.00)" required>
+            <button type="submit" class="btn-salvar">+ Cadastrar Produto</button>
+        </form>
 
-        <ul class="resumo-itens" id="resumo-itens">
-            <li class="resumo-vazio">Nenhum produto adicionado ainda.</li>
-        </ul>
-
-        <div class="resumo-total">
-            <span>Total</span>
-            <span id="resumo-total-valor">R$ 0,00</span>
+        {% for produto in produtos %}
+        <div style="border-top: 1px solid #e2e8f0; padding-top: 10px; margin-top: 10px;">
+            <form method="POST" action="{% url 'editar_produto' produto.id %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="text" name="nome" value="{{ produto.nome }}" required>
+                <input type="number" step="0.01" name="preco" value="{{ produto.preco|stringformat:'.2f' }}" required style="width:110px;">
+                <button type="submit" class="btn-salvar">Salvar Edição</button>
+            </form>
+            <form method="POST" action="{% url 'excluir_produto' produto.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-excluir" onclick="return confirm('Remover este produto?')">Excluir</button>
+            </form>
         </div>
-
-        <button type="button" class="btn-finalizar" id="btn-finalizar" disabled>
-            Continuar pedido
-        </button>
-    </aside>
-
-</section>
-{% endblock %}
-
-{% block extra_js %}
-    <script src="{% static 'js/produtos.js' %}"></script>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

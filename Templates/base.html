@@ -3,7 +3,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}Sistema{% endblock %}</title>
+    <title>{% block title %}Fernando Gás e Água{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
@@ -17,7 +17,7 @@
                 <li><a href="{% url 'tela_inicial' %}">Início</a></li>
                 <li><a href="{% url 'lista_pedidos' %}">Meus Pedidos</a></li>
                 <li><a href="{% url 'lista_produtos' %}">Produtos</a></li>
-                <li><a href="#">Contato</a></li>
+                <li><a href="{% url 'contato' %}">Contato</a></li>
             </ul>
 
             <div class="navbar-right">
@@ -33,8 +33,8 @@
     </main>
 
     <footer class="rodape">
-        <p>© 2026 Site. Todos os direitos reservados.</p>
-        <p>Entre em contato conosco!</p>
+        <p>© 2026 Fernando Gás e Água. Todos os direitos reservados.</p>
+        <p><a href="{% url 'contato' %}" style="color: inherit; text-decoration: underline;">Entre em contato conosco!</a></p>
     </footer>
 
     {% block extra_js %}{% endblock %}

@@ -1,163 +1,84 @@
-// Fernando Água e Gás — lógica da tela "Realizar Pedido"
+// Fernando Água e Gás — interações da tela de pedidos.
+// Os valores enviados são sempre recalculados e validados no servidor;
+// este script apenas melhora a experiência (total na tela, campos condicionais).
 (function () {
-    // ===== Catálogo de produtos por categoria =====
-    const PRODUTOS = {
-      gas: [
-        { id: 'g13', nome: 'Botijão P13', preco: 120.00 },
-        { id: 'g20', nome: 'Botijão P20', preco: 185.00 },
-        { id: 'g45', nome: 'Botijão P45', preco: 410.00 },
-      ],
-      agua: [
-        { id: 'a20', nome: 'Galão 20L', preco: 15.00 },
-        { id: 'a10', nome: 'Galão 10L', preco: 10.00 },
-        { id: 'am1', nome: 'Água mineral 1,5L', preco: 4.50 },
-      ],
-      gpovo: [
-        { id: 'pk1', nome: 'Kit 1 botijão P13 + 1 galão 20L', preco: 130.00 },
-        { id: 'pk2', nome: 'Kit 2 galões 20L', preco: 27.00 },
-      ],
-    };
-  
-    const estado = {
-      categoriaAtiva: 'gas',
-      itens: {}, // { produtoId: { produto, qtd } }
-    };
-  
-    const tabs = document.querySelectorAll('.pedido .tab');
-    const categoriaBtns = document.querySelectorAll('.pedido .categoria-btn');
-    const listaProdutos = document.getElementById('lista-produtos');
-    const corpoItens = document.getElementById('corpo-itens');
-    const estadoVazio = document.getElementById('estado-vazio');
-    const totalPedidoEl = document.getElementById('total-pedido');
-    const valorTotalEl = document.getElementById('valor-total');
-  
-    function formatarMoeda(valor) {
-      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-  
-    function setCategoria(categoria) {
-      estado.categoriaAtiva = categoria;
-  
-      [...tabs, ...categoriaBtns].forEach(btn => {
-        btn.setAttribute('aria-pressed', btn.dataset.categoria === categoria ? 'true' : 'false');
-      });
-  
-      renderizarProdutos();
-    }
-  
-    function renderizarProdutos() {
-      const produtos = PRODUTOS[estado.categoriaAtiva] || [];
-      listaProdutos.innerHTML = produtos.map(p => `
-        <div class="produto-card">
-          <div class="produto-info">
-            <strong>${p.nome}</strong>
-            <span>${formatarMoeda(p.preco)}</span>
-          </div>
-          <button type="button" class="produto-add" data-id="${p.id}">Adicionar</button>
-        </div>
-      `).join('');
-    }
-  
-    function encontrarProduto(id) {
-      for (const categoria in PRODUTOS) {
-        const achado = PRODUTOS[categoria].find(p => p.id === id);
-        if (achado) return achado;
-      }
-      return null;
-    }
-  
-    function adicionarItem(id) {
-      const produto = encontrarProduto(id);
-      if (!produto) return;
-  
-      if (estado.itens[id]) {
-        estado.itens[id].qtd += 1;
-      } else {
-        estado.itens[id] = { produto, qtd: 1 };
-      }
-      renderizarItens();
-    }
-  
-    function alterarQtd(id, delta) {
-      const item = estado.itens[id];
-      if (!item) return;
-      item.qtd += delta;
-      if (item.qtd <= 0) {
-        delete estado.itens[id];
-      }
-      renderizarItens();
-    }
-  
-    function removerItem(id) {
-      delete estado.itens[id];
-      renderizarItens();
-    }
-  
-    function renderizarItens() {
-      const ids = Object.keys(estado.itens);
-  
-      if (ids.length === 0) {
-        corpoItens.innerHTML = '';
-        estadoVazio.hidden = false;
-        totalPedidoEl.hidden = true;
+    'use strict';
+
+    // Confirmação antes de ações destrutivas (ex.: cancelar pedido, excluir produto).
+    document.addEventListener('click', function (evento) {
+        var alvo = evento.target.closest('[data-confirmar]');
+        if (alvo && !window.confirm(alvo.dataset.confirmar)) {
+            evento.preventDefault();
+        }
+    });
+
+    var formulario = document.getElementById('form-pedido');
+    if (!formulario) {
         return;
-      }
-  
-      estadoVazio.hidden = true;
-      totalPedidoEl.hidden = false;
-  
-      let total = 0;
-  
-      corpoItens.innerHTML = ids.map(id => {
-        const { produto, qtd } = estado.itens[id];
-        const subtotal = produto.preco * qtd;
-        total += subtotal;
-  
-        return `
-          <tr>
-            <td>${produto.nome}</td>
-            <td>
-              <div class="qtd-controle">
-                <button type="button" class="qtd-btn" data-acao="menos" data-id="${id}" aria-label="Diminuir quantidade">−</button>
-                <span>${qtd}</span>
-                <button type="button" class="qtd-btn" data-acao="mais" data-id="${id}" aria-label="Aumentar quantidade">+</button>
-              </div>
-            </td>
-            <td>${formatarMoeda(produto.preco)}</td>
-            <td>${formatarMoeda(subtotal)}</td>
-            <td class="col-acao">
-              <button type="button" class="remover-btn" data-acao="remover" data-id="${id}" aria-label="Remover item">✕</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-  
-      valorTotalEl.textContent = formatarMoeda(total);
     }
-  
-    // ===== Eventos =====
-    [...tabs, ...categoriaBtns].forEach(btn => {
-      btn.addEventListener('click', () => setCategoria(btn.dataset.categoria));
+
+    var totalEl = document.getElementById('total-pedido');
+    var campoPix = document.getElementById('campo-pix');
+    var campoTroco = document.getElementById('campo-troco');
+    var selectPagamento = document.getElementById('forma_pagamento');
+
+    function atualizarTotal() {
+        var total = 0;
+        formulario.querySelectorAll('.qtd-input').forEach(function (input) {
+            var preco = parseFloat(String(input.dataset.preco).replace(',', '.')) || 0;
+            var qtd = parseInt(input.value, 10) || 0;
+            total += preco * qtd;
+        });
+        totalEl.textContent = total.toFixed(2).replace('.', ',');
+    }
+
+    function alterarQuantidade(botao) {
+        var input = document.getElementById(botao.dataset.alvo);
+        if (!input) {
+            return;
+        }
+        var maximo = parseInt(input.max, 10) || 100;
+        var novo = (parseInt(input.value, 10) || 0) + parseInt(botao.dataset.delta, 10);
+        if (novo >= 0 && novo <= maximo) {
+            input.value = novo;
+            atualizarTotal();
+        }
+    }
+
+    function atualizarPagamento() {
+        var forma = selectPagamento.value;
+        campoPix.style.display = forma === 'PIX' ? 'flex' : 'none';
+        campoTroco.style.display = forma === 'DINHEIRO' ? 'flex' : 'none';
+    }
+
+    function copiarPix() {
+        var chave = document.getElementById('chave-pix-texto').textContent.trim();
+        var avisar = function () { window.alert('Chave PIX (' + chave + ') copiada!'); };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(chave).then(avisar);
+        } else {
+            var temporario = document.createElement('textarea');
+            temporario.value = chave;
+            document.body.appendChild(temporario);
+            temporario.select();
+            document.execCommand('copy');
+            document.body.removeChild(temporario);
+            avisar();
+        }
+    }
+
+    formulario.addEventListener('click', function (evento) {
+        var botaoQtd = evento.target.closest('.btn-qtd');
+        if (botaoQtd) {
+            alterarQuantidade(botaoQtd);
+            return;
+        }
+        if (evento.target.closest('.btn-copiar')) {
+            copiarPix();
+        }
     });
-  
-    listaProdutos.addEventListener('click', (e) => {
-      const btn = e.target.closest('.produto-add');
-      if (btn) adicionarItem(btn.dataset.id);
-    });
-  
-    corpoItens.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-acao]');
-      if (!btn) return;
-      const { acao, id } = btn.dataset;
-      if (acao === 'mais') alterarQtd(id, 1);
-      if (acao === 'menos') alterarQtd(id, -1);
-      if (acao === 'remover') removerItem(id);
-    });
-  
-    document.getElementById('form-pedido').addEventListener('submit', (e) => {
-      e.preventDefault(); // integrar com seu envio real (fetch/API) aqui
-    });
-  
-    // Estado inicial
-    setCategoria('gas');
-  })();
+
+    selectPagamento.addEventListener('change', atualizarPagamento);
+    atualizarPagamento();
+    atualizarTotal();
+})();

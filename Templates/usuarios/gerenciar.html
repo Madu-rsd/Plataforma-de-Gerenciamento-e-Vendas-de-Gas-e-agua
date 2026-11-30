@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+<div class="pagina-container">
+    <h1 class="titulo-secao">Gerenciamento de Usuários</h1>
+
+    <div class="filtros">
+        <div>
+            <strong>Filtrar:</strong>
+            <a href="{% url 'gerenciar_usuarios' %}" class="chip-entregador">Todos</a>
+            {% for valor, rotulo in tipos %}
+                <a href="?tipo={{ valor }}" class="chip-entregador">{{ rotulo }}</a>
+            {% endfor %}
+        </div>
+        <a href="{% url 'usuario_novo' %}" class="btn-salvar">+ Novo usuário</a>
+    </div>
+
+    <div class="lista-usuarios">
+        {% for u in usuarios %}
+        <div class="card-usuario {% if not u.is_active %}inativo{% endif %}">
+            <div class="usuario-dados">
+                <strong>{{ u.first_name|default:u.username }}</strong>
+                <span class="badge-perfil {{ u.perfil.tipo }}">{% if u.is_superuser %}Superusuário{% else %}{{ u.perfil.get_tipo_display }}{% endif %}</span>
+                {% if not u.is_active %}<span class="badge-perfil">Desativado</span>{% endif %}
+                <small>@{{ u.username }} · {{ u.email|default:"sem e-mail" }} · {{ u.perfil.contato|default:"sem contato" }}</small>
+                <small>{{ u.total_pedidos }} pedido(s) como cliente</small>
+            </div>
+            <div class="usuario-acoes">
+                {% if not u.is_superuser or user.is_superuser %}
+                    <a href="{% url 'usuario_editar' u.pk %}" class="btn-acao">Editar</a>
+                {% endif %}
+                {% if u.pk != user.pk and not u.is_superuser or u.pk != user.pk and user.is_superuser %}
+                    <form method="post" action="{% url 'usuario_alternar_ativo' u.pk %}">
+                        {% csrf_token %}
+                        {% if u.is_active %}
+                            <button type="submit" class="btn-acao perigo" data-confirmar="Desativar este usuário? Ele não poderá mais entrar.">Desativar</button>
+                        {% else %}
+                            <button type="submit" class="btn-acao sucesso">Reativar</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+            <p class="texto-vazio">Nenhum usuário encontrado.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

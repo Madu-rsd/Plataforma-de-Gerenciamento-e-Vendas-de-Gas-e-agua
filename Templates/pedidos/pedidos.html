@@ -1,53 +1,12 @@
 {% extends 'base.html' %}
+
+{% block title %}{% if eh_administrador %}Pedidos{% elif eh_entregador %}Minhas Entregas{% else %}Meus Pedidos{% endif %}{% endblock %}
+
 {% block content %}
-<style>
-    .pagina-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    .titulo-secao { color: #1e3a8a; border-left: 5px solid #2563eb; padding-left: 12px; margin-bottom: 20px; font-size: 1.5rem; }
-    
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
-    .card-produto { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
-    .card-produto:hover { transform: translateY(-4px); box-shadow: 0 8px 15px rgba(37,99,235,0.12); border-color: #93c5fd; }
-    .card-icone { font-size: 2.2rem; margin-bottom: 10px; }
-    .card-titulo { font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0 0 6px 0; }
-    .card-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 12px; min-height: 36px; }
-    .card-preco { font-size: 1.35rem; font-weight: 800; color: #2563eb; margin-bottom: 15px; }
+<div class="pagina-container pagina-pedidos">
 
-    .controle-qtd { display: flex; align-items: center; justify-content: center; gap: 10px; background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; }
-    .btn-qtd { width: 32px; height: 32px; border: none; background: #2563eb; color: #fff; font-size: 1.1rem; font-weight: bold; border-radius: 6px; cursor: pointer; }
-    .btn-qtd:hover { background: #1d4ed8; }
-    .qtd-input { width: 45px; text-align: center; border: none; background: transparent; font-size: 1.1rem; font-weight: bold; color: #0f172a; }
-
-    .box-checkout { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 40px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
-    .campo-grupo { display: flex; flex-direction: column; margin-bottom: 15px; }
-    .campo-grupo label { font-weight: 600; color: #334155; margin-bottom: 6px; font-size: 0.95rem; }
-    .campo-grupo input, .campo-grupo select { padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
-    
-    .box-pix { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 15px 20px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .btn-copiar { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .btn-copiar:hover { background: #1d4ed8; }
-
-    .rodape-checkout { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
-    .total-box { font-size: 1.4rem; color: #0f172a; }
-    .total-box span { color: #16a34a; font-weight: 800; }
-    .btn-finalizar { background: #16a34a; color: #fff; border: none; padding: 14px 28px; font-size: 1.05rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
-    .btn-finalizar:hover { background: #15803d; }
-
-    .lista-pedidos { display: grid; gap: 15px; }
-    .card-pedido { background: #fff; border: 1px solid #e2e8f0; border-left: 6px solid #2563eb; border-radius: 10px; padding: 18px 22px; box-shadow: 0 2px 4px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
-    .badge-status { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; background: #dbeafe; color: #1e40af; }
-    .alerta { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
-</style>
-
-<div class="pagina-container">
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alerta">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
-    <h2 class="titulo-secao">Escolha seus Produtos</h2>
+{% if eh_cliente %}
+    <h1 class="titulo-secao">Escolha seus Produtos</h1>
 
     <form method="POST" id="form-pedido">
         {% csrf_token %}
@@ -58,31 +17,33 @@
                     <div class="card-icone">
                         {% if "Água" in produto.nome or "água" in produto.nome %}💧{% else %}🔥{% endif %}
                     </div>
-                    <h3 class="card-titulo">{{ produto.nome }}</h3>
+                    <h2 class="card-titulo">{{ produto.nome }}</h2>
                     <p class="card-desc">{{ produto.descricao }}</p>
                 </div>
                 <div>
                     <div class="card-preco">R$ {{ produto.preco }}</div>
                     <div class="controle-qtd">
-                        <button type="button" class="btn-qtd" onclick="alterarQtd('{{ produto.id }}', -1)">-</button>
-                        <input type="number" id="qtd_{{ produto.id }}" name="qtd_{{ produto.id }}" min="0" value="0" class="qtd-input" data-preco="{{ produto.preco }}" readonly>
-                        <button type="button" class="btn-qtd" onclick="alterarQtd('{{ produto.id }}', 1)">+</button>
+                        <button type="button" class="btn-qtd" data-alvo="qtd_{{ produto.id }}" data-delta="-1" aria-label="Diminuir quantidade de {{ produto.nome }}">-</button>
+                        <input type="number" id="qtd_{{ produto.id }}" name="qtd_{{ produto.id }}" min="0" max="{{ quantidade_maxima }}" value="0" class="qtd-input" data-preco="{{ produto.preco|stringformat:'.2f' }}" aria-label="Quantidade de {{ produto.nome }}" readonly>
+                        <button type="button" class="btn-qtd" data-alvo="qtd_{{ produto.id }}" data-delta="1" aria-label="Aumentar quantidade de {{ produto.nome }}">+</button>
                     </div>
                 </div>
             </div>
+            {% empty %}
+                <p class="texto-vazio">Nenhum produto disponível no momento.</p>
             {% endfor %}
         </div>
 
         <div class="box-checkout">
-            <h3 style="margin-top:0; color:#1e3a8a;">Entrega e Pagamento</h3>
+            <h2 class="subtitulo-secao">Entrega e Pagamento</h2>
             <div class="form-grid">
                 <div class="campo-grupo">
                     <label for="endereco">Endereço Completo de Entrega</label>
-                    <input type="text" id="endereco" name="endereco" required placeholder="Ex: Rua das Flores, 120 - Centro">
+                    <input type="text" id="endereco" name="endereco" required minlength="5" maxlength="255" placeholder="Ex: Rua das Flores, 120 - Centro">
                 </div>
                 <div class="campo-grupo">
                     <label for="forma_pagamento">Forma de Pagamento</label>
-                    <select name="forma_pagamento" id="forma_pagamento" onchange="atualizarPagamento()">
+                    <select name="forma_pagamento" id="forma_pagamento">
                         <option value="PIX">PIX (Chave Celular)</option>
                         <option value="CARTAO">Cartão de Crédito / Débito (Maquininha)</option>
                         <option value="DINHEIRO">Dinheiro</option>
@@ -92,16 +53,16 @@
 
             <div id="campo-pix" class="box-pix">
                 <div>
-                    <strong style="color:#1e3a8a; display:block;">Chave PIX (Celular - Fernando):</strong>
-                    <span id="chave-pix-texto" style="font-size:1.15rem; font-weight:700; color:#0f172a;">84991370108</span>
-                    <small style="display:block; color:#475569;">Você pode pagar agora ou mostrar o comprovante ao entregador.</small>
+                    <strong>Chave PIX (Celular - Fernando):</strong>
+                    <span id="chave-pix-texto" class="chave-pix">84991370108</span>
+                    <small>Você pode pagar agora ou mostrar o comprovante ao entregador.</small>
                 </div>
-                <button type="button" class="btn-copiar" onclick="copiarPix()">📋 Copiar Chave PIX</button>
+                <button type="button" class="btn-copiar">📋 Copiar Chave PIX</button>
             </div>
 
-            <div class="campo-grupo" id="campo-troco" style="display:none; max-width: 300px; margin-top: 10px;">
+            <div class="campo-grupo campo-troco" id="campo-troco" style="display:none;">
                 <label for="troco_para">Precisa de troco para quanto? (R$)</label>
-                <input type="number" step="0.01" name="troco_para" id="troco_para" placeholder="Ex: 150.00">
+                <input type="number" step="0.01" min="0.01" max="999999.99" name="troco_para" id="troco_para" placeholder="Ex: 150.00">
             </div>
 
             <div class="rodape-checkout">
@@ -114,76 +75,76 @@
     <h2 class="titulo-secao">Acompanhamento de Pedidos</h2>
     <div class="lista-pedidos">
         {% for pedido in pedidos %}
-        <div class="card-pedido">
-            <div>
-                <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b;">
-                    Pedido #{{ pedido.id }} • Cliente: {{ pedido.cliente.username }}
-                </div>
-                <div style="margin: 6px 0; color: #334155;">
-                    {% for item in pedido.itens.all %}
-                        <strong>{{ item.quantidade }}x</strong> {{ item.produto.nome }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                </div>
-                <div style="font-size: 0.9rem; color: #64748b;">
-                    📍 {{ pedido.endereco_entrega }} | 💳 {{ pedido.get_forma_pagamento_display }}
-                    {% if pedido.troco_para %} (Troco p/ R$ {{ pedido.troco_para }}){% endif %}
-                </div>
-            </div>
-
-            <div style="text-align: right;">
-                <div style="font-size: 1.2rem; font-weight: 800; color: #16a34a; margin-bottom: 6px;">R$ {{ pedido.valor_total }}</div>
-                <span class="badge-status">{{ pedido.get_status_display }}</span>
-
-                {% if tipo_usuario == 'admin' or tipo_usuario == 'entregador' or user.is_superuser %}
-                <form method="POST" action="{% url 'atualizar_status_pedido' pedido.id %}" style="margin-top: 10px;">
-                    {% csrf_token %}
-                    <select name="status" style="padding: 5px; border-radius: 6px;">
-                        <option value="PENDENTE" {% if pedido.status == 'PENDENTE' %}selected{% endif %}>Pendente</option>
-                        <option value="EM_ROTA" {% if pedido.status == 'EM_ROTA' %}selected{% endif %}>Saiu para Entrega</option>
-                        <option value="ENTREGUE" {% if pedido.status == 'ENTREGUE' %}selected{% endif %}>Entregue</option>
-                    </select>
-                    <button type="submit" style="padding: 5px 10px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer;">Atualizar</button>
-                </form>
-                {% endif %}
-            </div>
-        </div>
+            {% include 'pedidos/_card_pedido.html' %}
         {% empty %}
-            <p style="color: #64748b;">Nenhum pedido registrado ainda.</p>
+            <p class="texto-vazio">Nenhum pedido registrado ainda.</p>
         {% endfor %}
     </div>
+
+{% elif eh_entregador %}
+    <h1 class="titulo-secao">Minhas Entregas</h1>
+
+    <h2 class="subtitulo-secao">Em andamento</h2>
+    <div class="lista-pedidos">
+        {% for pedido in em_andamento %}
+            {% include 'pedidos/_card_pedido.html' %}
+        {% empty %}
+            <p class="texto-vazio">Você não tem entregas pendentes no momento.</p>
+        {% endfor %}
+    </div>
+
+    {% if concluidos %}
+    <h2 class="subtitulo-secao">Concluídas e canceladas</h2>
+    <div class="lista-pedidos">
+        {% for pedido in concluidos %}
+            {% include 'pedidos/_card_pedido.html' %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <h1 class="titulo-secao">Pedidos Recebidos</h1>
+
+    <div class="resumo-entregadores" aria-label="Entregas em aberto por entregador">
+        {% for e in entregadores %}
+            <a class="chip-entregador" href="?entregador={{ e.id }}">🚚 {{ e.first_name|default:e.username }}: <strong>{{ e.em_aberto }}</strong> em aberto</a>
+        {% empty %}
+            <span class="texto-vazio">Nenhum entregador cadastrado. <a href="{% url 'usuario_novo' %}">Cadastre um entregador</a> para atribuir pedidos.</span>
+        {% endfor %}
+    </div>
+
+    <form method="get" class="filtros">
+        <div>
+            <label for="filtro-status">Status</label>
+            <select name="status" id="filtro-status">
+                <option value="">Todos</option>
+                {% for valor, rotulo in status_choices %}
+                    <option value="{{ valor }}" {% if status_filtro == valor %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="filtro-entregador">Entregador</label>
+            <select name="entregador" id="filtro-entregador">
+                <option value="">Todos</option>
+                <option value="sem" {% if entregador_filtro == 'sem' %}selected{% endif %}>Sem entregador</option>
+                {% for e in entregadores %}
+                    <option value="{{ e.id }}" {% if entregador_filtro == e.id|stringformat:'d' %}selected{% endif %}>{{ e.first_name|default:e.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-acao">Filtrar</button>
+        <a href="{% url 'pedidos' %}" class="btn-secundario">Limpar</a>
+    </form>
+
+    <div class="lista-pedidos">
+        {% for pedido in pedidos %}
+            {% include 'pedidos/_card_pedido.html' %}
+        {% empty %}
+            <p class="texto-vazio">Nenhum pedido encontrado.</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
 </div>
-
-<script>
-function alterarQtd(id, delta) {
-    const input = document.getElementById('qtd_' + id);
-    let atual = parseInt(input.value) || 0;
-    let novo = atual + delta;
-    if (novo >= 0) {
-        input.value = novo;
-        atualizarTotal();
-    }
-}
-
-function atualizarTotal() {
-    let total = 0;
-    document.querySelectorAll('.qtd-input').forEach(el => {
-        const preco = parseFloat(el.dataset.preco.replace(',', '.'));
-        const qtd = parseInt(el.value) || 0;
-        total += preco * qtd;
-    });
-    document.getElementById('total-pedido').innerText = total.toFixed(2).replace('.', ',');
-}
-
-function atualizarPagamento() {
-    const pag = document.getElementById('forma_pagamento').value;
-    document.getElementById('campo-pix').style.display = (pag === 'PIX') ? 'flex' : 'none';
-    document.getElementById('campo-troco').style.display = (pag === 'DINHEIRO') ? 'block' : 'none';
-}
-
-function copiarPix() {
-    const chave = document.getElementById('chave-pix-texto').innerText;
-    navigator.clipboard.writeText(chave);
-    alert('Chave PIX (' + chave + ') copiada!');
-}
-</script>
 {% endblock %}

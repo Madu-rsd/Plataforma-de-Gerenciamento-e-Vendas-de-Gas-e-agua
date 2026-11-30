@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="pagina-container">
+    <h1 class="titulo-secao">{{ titulo }}</h1>
+
+    <form method="post" class="form-admin">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-salvar">{{ botao }}</button>
+        <a href="{% url 'gerenciar_usuarios' %}" class="btn-secundario">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

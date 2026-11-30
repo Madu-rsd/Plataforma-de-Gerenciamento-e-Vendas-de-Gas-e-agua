@@ -1,53 +1,67 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from decimal import Decimal, InvalidOperation
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from usuarios.permissoes import ADMINISTRADOR, perfil_requerido
+
+from .forms import ProdutoForm
 from .models import Produto
 
+
 def lista_produtos(request):
-    produtos = Produto.objects.filter(ativo=True)
+    produtos = Produto.objects.filter(ativo=True).order_by('id')
     return render(request, 'produtos/lista.html', {'produtos': produtos})
 
-@login_required
+
+def _dados_do_formulario(request):
+    """Aceita vírgula decimal (12,50) normalizando para ponto antes de validar."""
+    dados = request.POST.copy()
+    dados['preco'] = dados.get('preco', '').strip().replace(',', '.')
+    return dados
+
+
+def _mensagens_de_erro(request, form, prefixo):
+    for erros in form.errors.values():
+        for erro in erros:
+            messages.error(request, f'{prefixo}: {erro}')
+
+
+@require_POST
+@perfil_requerido(ADMINISTRADOR)
 def cadastrar_produto(request):
-    if request.method == 'POST':
-        nome = request.POST.get('nome', '').strip()
-        descricao = request.POST.get('descricao', '').strip()
-        preco_str = request.POST.get('preco', '').replace(',', '.')
-
-        try:
-            preco = Decimal(preco_str)
-            if not nome or preco <= 0:
-                raise ValueError("Dados inválidos")
-        except (InvalidOperation, ValueError):
-            messages.error(request, "Erro: Informe um nome válido e um preço maior que zero.")
-            return redirect('lista_produtos')
-
-        Produto.objects.create(nome=nome, descricao=descricao, preco=preco)
-        messages.success(request, "Produto cadastrado com sucesso!")
+    form = ProdutoForm(_dados_do_formulario(request))
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Produto cadastrado com sucesso!')
+    else:
+        _mensagens_de_erro(request, form, 'Não foi possível cadastrar')
     return redirect('lista_produtos')
 
-@login_required
+
+@require_POST
+@perfil_requerido(ADMINISTRADOR)
 def editar_produto(request, pk):
-    produto = get_object_or_404(Produto, pk=pk)
-    if request.method == 'POST':
-        produto.nome = request.POST.get('nome', produto.nome).strip()
-        try:
-            novo_preco = Decimal(request.POST.get('preco', '').replace(',', '.'))
-            if novo_preco <= 0:
-                raise ValueError()
-            produto.preco = novo_preco
-            produto.save()
-            messages.success(request, "Produto atualizado!")
-        except (InvalidOperation, ValueError):
-            messages.error(request, "Erro na edição: informe um preço válido.")
+    produto = get_object_or_404(Produto, pk=pk, ativo=True)
+    dados = _dados_do_formulario(request)
+    # Campos ausentes mantêm o valor atual.
+    for campo in ('nome', 'descricao'):
+        if campo not in dados:
+            dados[campo] = getattr(produto, campo)
+    form = ProdutoForm(dados, instance=produto)
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Produto atualizado!')
+    else:
+        _mensagens_de_erro(request, form, 'Não foi possível salvar a edição')
     return redirect('lista_produtos')
 
-@login_required
+
+@require_POST
+@perfil_requerido(ADMINISTRADOR)
 def excluir_produto(request, pk):
-    produto = get_object_or_404(Produto, pk=pk)
-    if request.method == 'POST':
-        produto.ativo = False
-        produto.save()
-        messages.success(request, "Produto removido do catálogo.")
+    produto = get_object_or_404(Produto, pk=pk, ativo=True)
+    produto.ativo = False
+    produto.save(update_fields=['ativo'])
+    messages.success(request, 'Produto removido do catálogo.')
     return redirect('lista_produtos')

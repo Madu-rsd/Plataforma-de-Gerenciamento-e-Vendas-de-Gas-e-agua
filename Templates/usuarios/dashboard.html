@@ -1,44 +1,41 @@
 {% extends 'base.html' %}
 
-{% block title %}Início - Fernando Água e Gás{% endblock %}
+{% block title %}Início{% endblock %}
 
 {% block content %}
 <div class="cabecalho">
     <h1>Olá, {{ user.first_name|default:user.username }}!</h1>
 
     <!-- Mensagem e botão principal mudam conforme o tipo -->
-    {% if user.perfil.tipo == 'cliente' %}
+    {% if eh_administrador %}
+        <p>Painel Administrativo — Controle de produtos, pedidos e equipe.</p>
+        <a href="{% url 'pedidos' %}" class="btn-cta">Gerenciar Todos os Pedidos</a>
+
+    {% elif eh_entregador %}
+        <p>Painel de Entregas — Confira as entregas atribuídas a você.</p>
+        <a href="{% url 'pedidos' %}" class="btn-cta">Ver Minhas Entregas</a>
+
+    {% else %}
         <p>Peça sua água ou gás com entrega rápida na sua porta.</p>
-        <a href="{% url 'lista_produtos' %}" class="btn-cta">Fazer Novo Pedido</a>
-
-    {% elif user.perfil.tipo == 'entregador' %}
-        <p>Painel de Entregas — Confira as rotas pendentes de hoje.</p>
-        <a href="{% url 'lista_pedidos' %}" class="btn-cta">Ver Entregas Pendentes</a>
-
-    {% elif user.perfil.tipo == 'administrador' %}
-        <p>Painel Administrativo — Controle de estoque, pedidos e equipe.</p>
-        <a href="{% url 'lista_pedidos' %}" class="btn-cta">Gerenciar Todos os Pedidos</a>
+        <a href="{% url 'pedidos' %}" class="btn-cta">Fazer Novo Pedido</a>
     {% endif %}
 </div>
 
 <div class="servicos">
-    <!-- Seção exclusiva para Administrador -->
-    {% if user.perfil.tipo == 'administrador' %}
+    {% if eh_administrador %}
         <h2>Ferramentas de Administração</h2>
         <ul class="lista-servicos">
-            <li><span class="icone">🛢️</span> <a href="{% url 'lista_produtos' %}">Gerenciar Estoque e Preços</a></li>
-            <li><span class="icone">📋</span> <a href="{% url 'lista_pedidos' %}">Relatório Geral de Pedidos</a></li>
-            <li><span class="icone">⚙️</span> <a href="/admin/">Cadastrar Entregadores / Usuários</a></li>
+            <li><span class="icone">🛢️</span> <a href="{% url 'lista_produtos' %}">Gerenciar Produtos e Preços</a></li>
+            <li><span class="icone">📋</span> <a href="{% url 'pedidos' %}">Pedidos e Atribuição de Entregadores</a></li>
+            <li><span class="icone">👥</span> <a href="{% url 'gerenciar_usuarios' %}">Gerenciar Clientes, Entregadores e Usuários</a></li>
         </ul>
 
-    <!-- Seção exclusiva para Entregador -->
-    {% elif user.perfil.tipo == 'entregador' %}
+    {% elif eh_entregador %}
         <h2>Suas Ações do Dia</h2>
         <ul class="lista-servicos">
-            <li><span class="icone">🚚</span> <a href="{% url 'lista_pedidos' %}">Atualizar Status das Entregas</a></li>
+            <li><span class="icone">🚚</span> <a href="{% url 'pedidos' %}">Atualizar Status das Entregas</a></li>
         </ul>
 
-    <!-- Seção padrão para Cliente -->
     {% else %}
         <h2>Nossos Serviços</h2>
         <ul class="lista-servicos">

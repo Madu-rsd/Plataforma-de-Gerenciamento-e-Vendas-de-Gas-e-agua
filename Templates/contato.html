@@ -1,38 +1,27 @@
 {% extends 'base.html' %}
-{% block content %}
-<style>
-    .contato-container { max-width: 800px; margin: 40px auto; padding: 0 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; }
-    .contato-titulo { color: #1e3a8a; font-size: 2rem; margin-bottom: 10px; }
-    .contato-sub { color: #64748b; font-size: 1.05rem; margin-bottom: 35px; }
-    .contato-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
-    .card-contato { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
-    .card-contato h3 { color: #1e293b; margin: 10px 0; font-size: 1.3rem; }
-    .card-contato p { color: #475569; margin-bottom: 20px; font-size: 1rem; }
-    .btn-whats { display: inline-block; background: #25D366; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 1rem; }
-    .btn-whats:hover { background: #1ebe5d; }
-    .btn-insta { display: inline-block; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-size: 1rem; }
-    .btn-insta:hover { opacity: 0.9; }
-</style>
 
+{% block title %}Contato{% endblock %}
+
+{% block content %}
 <div class="contato-container">
     <h1 class="contato-titulo">Fale Conosco</h1>
     <p class="contato-sub">Precisa de gás ou água com entrega rápida? Entre em contato pelos nossos canais oficiais!</p>
 
     <div class="contato-cards">
         <div class="card-contato">
-            <div style="font-size: 3rem;">📱</div>
+            <div class="contato-icone">📱</div>
             <h3>WhatsApp & PIX</h3>
             <p>(84) 99137-0108</p>
-            <a href="https://wa.me/5584991370108?text=Ol%C3%A1%20Fernando%20G%C3%A1s%20e%20%C3%81gua!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" class="btn-whats">
+            <a href="https://wa.me/5584991370108?text=Ol%C3%A1%20Fernando%20%C3%81gua%20e%20G%C3%A1s!%20Gostaria%20de%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer" class="btn-whats">
                 Chamar no WhatsApp
             </a>
         </div>
 
         <div class="card-contato">
-            <div style="font-size: 3rem;">📸</div>
+            <div class="contato-icone">📸</div>
             <h3>Instagram</h3>
             <p>@fernando.carneir0</p>
-            <a href="https://www.instagram.com/fernando.carneir0/" target="_blank" class="btn-insta">
+            <a href="https://www.instagram.com/fernando.carneir0/" target="_blank" rel="noopener noreferrer" class="btn-insta">
                 Seguir no Instagram
             </a>
         </div>

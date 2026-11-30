@@ -1,23 +1,27 @@
-from django.db import models
 from django.contrib.auth.models import User
+from django.db import models
 
 
 class Perfil(models.Model):
+    CLIENTE = 'cliente'
+    ENTREGADOR = 'entregador'
+    ADMINISTRADOR = 'administrador'
+
     TIPOS_USUARIO = [
-        ('cliente', 'Cliente'),
-        ('entregador', 'Entregador'),
-        ('administrador', 'Administrador'),
+        (CLIENTE, 'Cliente'),
+        (ENTREGADOR, 'Entregador'),
+        (ADMINISTRADOR, 'Administrador'),
     ]
 
     usuario = models.OneToOneField(
         User,
         on_delete=models.CASCADE
     )
-    contato = models.CharField(max_length=20)
+    contato = models.CharField(max_length=20, blank=True, default='')
     tipo = models.CharField(
         max_length=20,
         choices=TIPOS_USUARIO,
-        default='cliente'
+        default=CLIENTE
     )
 
     def __str__(self):

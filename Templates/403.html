@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Acesso negado{% endblock %}
+{% block content %}
+<section class="pagina-erro">
+    <h1>Acesso negado</h1>
+    <p>Você não tem permissão para acessar esta página ou executar esta ação.</p>
+    <a href="{% if user.is_authenticated %}{% url 'tela_inicial' %}{% else %}{% url 'login' %}{% endif %}" class="btn-cta">Voltar ao início</a>
+</section>
+{% endblock %}

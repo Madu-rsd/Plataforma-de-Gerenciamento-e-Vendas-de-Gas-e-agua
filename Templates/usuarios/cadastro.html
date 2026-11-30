@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Cadastro{% endblock %}
@@ -26,7 +25,9 @@
             >
         </form>
 
-
+        <p class="link-secundario">
+            Já tem uma conta? <a href="{% url 'login' %}">Entrar</a>
+        </p>
     </div>
 </section>
 {% endblock %}

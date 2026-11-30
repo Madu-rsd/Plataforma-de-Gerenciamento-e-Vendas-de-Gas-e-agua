@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Página não encontrada{% endblock %}
+{% block content %}
+<section class="pagina-erro">
+    <h1>Página não encontrada</h1>
+    <p>O endereço acessado não existe ou o registro foi removido.</p>
+    <a href="{% if user.is_authenticated %}{% url 'tela_inicial' %}{% else %}{% url 'login' %}{% endif %}" class="btn-cta">Voltar ao início</a>
+</section>
+{% endblock %}

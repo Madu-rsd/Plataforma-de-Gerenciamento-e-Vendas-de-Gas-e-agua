@@ -1,0 +1,63 @@
+<article class="card-pedido status-{{ pedido.status }}">
+    <div class="pedido-info">
+        <div class="pedido-titulo">
+            Pedido #{{ pedido.id }}
+            {% if eh_administrador or eh_entregador %}
+                • Cliente: {{ pedido.cliente.first_name|default:pedido.cliente.username }}
+            {% endif %}
+        </div>
+        <div class="pedido-itens">
+            {% for item in pedido.itens.all %}
+                <strong>{{ item.quantidade }}x</strong> {{ item.produto.nome }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </div>
+        <div class="pedido-detalhe">
+            📍 {{ pedido.endereco_entrega }} | 💳 {{ pedido.get_forma_pagamento_display }}
+            {% if pedido.troco_para %}(Troco p/ R$ {{ pedido.troco_para }}){% endif %}
+        </div>
+        {% if eh_administrador or eh_entregador %}
+            {% if pedido.cliente.perfil.contato %}
+                <div class="pedido-detalhe">📞 Contato do cliente: <a href="tel:{{ pedido.cliente.perfil.contato }}">{{ pedido.cliente.perfil.contato }}</a></div>
+            {% endif %}
+        {% endif %}
+        {% if eh_administrador or eh_cliente %}
+            <div class="pedido-detalhe">
+                🚚 Entregador:
+                {% if pedido.entregador %}{{ pedido.entregador.first_name|default:pedido.entregador.username }}{% else %}ainda não atribuído{% endif %}
+            </div>
+        {% endif %}
+        <div class="pedido-detalhe">🕒 {{ pedido.criado_em|date:"d/m/Y H:i" }}</div>
+    </div>
+
+    <div class="pedido-lateral">
+        <div class="pedido-total">R$ {{ pedido.valor_total }}</div>
+        <span class="badge-status badge-{{ pedido.status }}">{{ pedido.get_status_display }}</span>
+
+        {% if eh_administrador and pedido.pode_atribuir %}
+            <form method="POST" action="{% url 'atribuir_entregador' pedido.id %}" class="form-atribuir">
+                {% csrf_token %}
+                <label class="sr-only" for="entregador-{{ pedido.id }}">Entregador do pedido {{ pedido.id }}</label>
+                <select name="entregador" id="entregador-{{ pedido.id }}">
+                    <option value="">Sem entregador</option>
+                    {% for e in entregadores %}
+                        <option value="{{ e.id }}" {% if pedido.entregador_id == e.id %}selected{% endif %}>{{ e.first_name|default:e.username }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn-acao">{% if pedido.entregador %}Alterar{% else %}Atribuir{% endif %}</button>
+            </form>
+        {% endif %}
+
+        {% if pedido.acoes %}
+            <div class="pedido-acoes">
+                {% for valor, rotulo in pedido.acoes %}
+                    <form method="POST" action="{% url 'atualizar_status_pedido' pedido.id %}">
+                        {% csrf_token %}
+                        <button type="submit" name="status" value="{{ valor }}"
+                                class="btn-acao {% if valor == 'CANCELADO' %}perigo{% elif valor == 'ENTREGUE' %}sucesso{% endif %}"
+                                {% if valor == 'CANCELADO' %}data-confirmar="Cancelar o pedido #{{ pedido.id }}?"{% endif %}>{{ rotulo }}</button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</article>

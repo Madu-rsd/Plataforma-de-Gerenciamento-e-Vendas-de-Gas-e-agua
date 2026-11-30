@@ -1,6 +1,42 @@
 [
-  {"model": "produtos.produto", "pk": 1, "fields": {"nome": "Botijão de Gás P13", "descricao": "Gás de cozinha 13 kg", "preco": "120.00", "ativo": true}},
-  {"model": "produtos.produto", "pk": 2, "fields": {"nome": "Botijão de Gás P45", "descricao": "Gás de cozinha 45 kg", "preco": "335.00", "ativo": true}},
-  {"model": "produtos.produto", "pk": 3, "fields": {"nome": "Garrafão de Água 10L", "descricao": "Água mineral 10 litros", "preco": "11.00", "ativo": true}},
-  {"model": "produtos.produto", "pk": 4, "fields": {"nome": "Garrafão de Água 20L", "descricao": "Água mineral 20 litros", "preco": "15.00", "ativo": true}}
+{
+  "model": "produtos.produto",
+  "pk": 1,
+  "fields": {
+    "nome": "Recarga Glp botij�o",
+    "descricao": "13kg (p13)",
+    "preco": "110.00",
+    "ativo": true
+  }
+},
+{
+  "model": "produtos.produto",
+  "pk": 2,
+  "fields": {
+    "nome": "Glp botij�o",
+    "descricao": "13kg + vasilhame",
+    "preco": "290.00",
+    "ativo": true
+  }
+},
+{
+  "model": "produtos.produto",
+  "pk": 3,
+  "fields": {
+    "nome": "�gua mineral",
+    "descricao": "20 litros",
+    "preco": "7.00",
+    "ativo": true
+  }
+},
+{
+  "model": "produtos.produto",
+  "pk": 4,
+  "fields": {
+    "nome": "�gua mineral + vasilhame",
+    "descricao": "20 litros",
+    "preco": "25.00",
+    "ativo": true
+  }
+}
 ]

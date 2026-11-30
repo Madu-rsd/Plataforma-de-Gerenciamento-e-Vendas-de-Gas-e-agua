@@ -2,42 +2,113 @@
 
 ## Sobre o projeto
 
-O **Fernando Água e Gás** é uma plataforma web para o gerenciamento e a venda de água e gás. Clientes visualizam o catálogo, fazem pedidos e acompanham a entrega; o administrador gerencia produtos, pedidos, usuários e atribui entregadores; os entregadores veem apenas as entregas atribuídas a eles e atualizam o status.
+O **Fernando Água e Gás** é um projeto de desenvolvimento de uma plataforma web voltada para o gerenciamento e a comercialização de água e gás. A aplicação facilita a visualização dos produtos disponíveis, a realização de pedidos pelos clientes, a atribuição das entregas aos entregadores e o gerenciamento das atividades do estabelecimento.
 
-Projeto desenvolvido como atividade acadêmica do curso Técnico em Informática do Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN).
+O projeto foi desenvolvido como atividade acadêmica do curso Técnico em Informática do Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN).
 
-## Perfis de usuário
+## Objetivo
 
-| Perfil | O que pode fazer |
+Desenvolver uma plataforma web que facilite o processo de compra de água e gás, oferecendo uma interface organizada para os clientes, para os entregadores e recursos que auxiliem no gerenciamento comercial do estabelecimento.
+
+## Tipos de usuário
+
+A plataforma possui três perfis de acesso, e cada um enxerga somente o que lhe pertence:
+
+| **Perfil** | **O que pode fazer** |
 |---|---|
-| **Cliente** | Cadastrar-se, entrar, ver o catálogo, fazer pedidos (endereço, pagamento em PIX/cartão/dinheiro com troco) e acompanhar o status dos **seus** pedidos. |
-| **Entregador** | Ver **somente** os pedidos atribuídos a ele (endereço, itens, forma de pagamento e contato do cliente) e marcar "Saiu para entrega" e "Entregue". |
-| **Administrador** | Cadastrar, editar e excluir produtos; ver todos os pedidos (com filtros); atribuir/alterar o entregador de cada pedido; cancelar pedidos; criar, editar e desativar usuários (clientes, entregadores e administradores) na tela **Usuários**. |
+| **Cliente** | Cadastrar-se, fazer login, ver o catálogo, realizar pedidos e acompanhar o status dos seus próprios pedidos. |
+| **Entregador** | Ver somente os pedidos atribuídos a ele (endereço, itens, forma de pagamento e contato do cliente) e atualizar o status da entrega. |
+| **Administrador** | Gerenciar produtos, ver todos os pedidos, atribuir entregadores, cancelar pedidos e gerenciar os usuários do sistema. |
 
-As permissões são verificadas **no back-end** (não apenas escondendo botões): cliente e entregador recebem erro 403 se tentarem acessar rotas administrativas diretamente pelo endereço.
+As permissões são verificadas no servidor, e não apenas escondendo botões na tela. Se um cliente tentar abrir uma página de administrador digitando o endereço no navegador, o acesso é negado.
+
+## Funcionalidades
+
+### Funcionalidades implementadas
+
+### 1. Barra de navegação e rodapé
+
+- Identificação do estabelecimento pelo nome Fernando Água e Gás.
+- Menu de navegação que muda de acordo com o perfil do usuário (Início, Meus Pedidos, Produtos, Usuários e Contato).
+- Botão de acesso à página de login e botão Sair.
+- Menu adaptado para computadores, tablets e celulares.
+- Rodapé com informações de direitos reservados e contato.
+
+### 2. Cadastro, login e controle de acesso
+
+- Cadastro de clientes com validação dos dados (e-mail único, senha segura e telefone válido).
+- Login por e-mail e senha, com mensagem para dados inválidos.
+- Bloqueio temporário após várias tentativas de login incorretas.
+- Logout seguro.
+- Páginas restritas protegidas: quem não está logado é levado para a tela de login.
+
+### 3. Tela inicial (Home)
+
+- Mensagem de boas-vindas com o nome do usuário.
+- Botão principal e atalhos diferentes para cada perfil.
+- Seção informativa sobre os serviços e as entregas realizadas na cidade.
+
+### 4. Catálogo de produtos
+
+A página apresenta os produtos comercializados pelo estabelecimento, organizados em cards com seus respectivos nomes e preços.
+
+| **Produto** | **Preço** |
+|---|---|
+| Recarga GLP Botijão 13kg (P13) | R$ 110,00 |
+| GLP Botijão 13kg + Vasilhame | R$ 290,00 |
+| Água Mineral 20 Litros | R$ 7,00 |
+| Água Mineral 20 Litros + Vasilhame | R$ 25,00 |
+
+O administrador cadastra, edita e exclui produtos diretamente nessa página.
+
+### 5. Realização de pedidos
+
+- Seleção dos produtos e das quantidades.
+- Cálculo do valor total feito pelo servidor.
+- Endereço de entrega e forma de pagamento (PIX, cartão ou dinheiro, com opção de troco).
+- Validação de endereço, quantidades, forma de pagamento e valores.
+
+### 6. Acompanhamento e entrega dos pedidos
+
+- O cliente acompanha o status do pedido: Pendente, Saiu para Entrega, Entregue ou Cancelado.
+- O administrador vê todos os pedidos, filtra por status e por entregador e atribui o entregador responsável.
+- O entregador vê apenas as entregas atribuídas a ele e atualiza o status.
+- Transições coerentes: um pedido só sai para entrega se tiver entregador, e pedidos entregues ou cancelados não podem mais ser alterados.
+
+### 7. Gerenciamento de usuários
+
+- Tela exclusiva do administrador para listar, criar, editar e desativar usuários.
+- É por essa tela que o administrador cadastra os entregadores.
 
 ### Fluxo de um pedido
 
-1. O cliente faz login, escolhe os produtos e informa o endereço e o pagamento. O total é calculado no servidor.
-2. O pedido nasce como **Pendente**.
+1. O cliente faz login, escolhe os produtos e finaliza o pedido.
+2. O pedido é registrado como **Pendente**.
 3. O administrador atribui um entregador.
-4. O entregador marca **Saiu para entrega** e depois **Entregue** (o administrador também pode cancelar).
+4. O entregador marca **Saiu para Entrega** e depois **Entregue**.
 5. O cliente acompanha cada mudança em **Meus Pedidos**.
 
-Transições permitidas: Pendente → Saiu para entrega → Entregue; Pendente/Saiu para entrega → Cancelado. Pedidos entregues ou cancelados não mudam mais, e um pedido só sai para entrega se tiver entregador.
+## Tecnologias utilizadas
 
-## Tecnologias
-
-- **Python** e **Django** (views, templates, ORM, migrações, autenticação por sessão)
-- **SQLite** (banco local)
-- **HTML5**, **CSS3** e **JavaScript** (sem bibliotecas externas)
-- **python-dotenv** (leitura do arquivo `.env`)
+- **HTML5:** estruturação das páginas web.
+- **CSS3:** estilização e organização visual da interface, com layout responsivo.
+- **JavaScript:** interações da tela de pedidos (quantidades, total e forma de pagamento).
+- **Python:** linguagem utilizada no desenvolvimento da aplicação.
+- **Django:** framework utilizado para o desenvolvimento web.
+- **SQLite:** banco de dados local.
+- **python-dotenv:** leitura das configurações do arquivo `.env`.
 
 ## Pré-requisitos
 
-- Python 3.12 ou superior e `pip`
-- Git
-- Navegador atualizado
+Para instalar e executar o projeto localmente, é necessário possuir:
+
+- Python instalado (versão 3.12 ou superior).
+- pip, gerenciador de pacotes do Python.
+- Git instalado.
+- Visual Studio Code ou outro editor de código (opcional).
+- Navegador web atualizado.
+
+Para verificar se o Python e o Git estão instalados, utilize os comandos:
 
 ```bash
 python --version
@@ -45,9 +116,13 @@ pip --version
 git --version
 ```
 
-No Windows, se `python` não funcionar, use `py`.
+No Windows, caso o comando `python` não funcione, tente:
 
-## Como executar o projeto
+```bash
+py --version
+```
+
+## Como configurar o projeto na sua máquina
 
 ### 1. Clone o repositório
 
@@ -56,116 +131,190 @@ git clone https://github.com/Madu-rsd/Plataforma-de-Gerenciamento-e-Vendas-de-Ga
 cd Plataforma-de-Gerenciamento-e-Vendas-de-Gas-e-agua
 ```
 
-### 2. Crie e ative o ambiente virtual
+O comando `git clone` baixa uma cópia completa do projeto para a sua máquina.
+
+### 2. Crie o ambiente virtual
+
+O ambiente virtual isola as dependências do projeto do resto do sistema:
 
 ```bash
-python -m venv venv
+python -m venv ./venv
 ```
 
-- Windows (Prompt de Comando): `venv\Scripts\activate`
-- Windows (PowerShell): `.\venv\Scripts\Activate.ps1`
-- Linux/Mac: `source venv/bin/activate`
+Ative o ambiente.
+
+No Windows (Prompt de Comando):
+
+```cmd
+venv\Scripts\activate
+```
+
+No Windows (PowerShell):
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+No Linux ou Mac:
+
+```bash
+source venv/bin/activate
+```
+
+Quando ativar, o terminal passa a mostrar `(venv)` no início da linha.
 
 ### 3. Instale as dependências
+
+O arquivo `requirements.txt` lista tudo o que o projeto precisa. Com a venv ativada, execute:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure o arquivo `.env`
+Isso instala o Django e o python-dotenv de uma só vez.
+
+### 4. Crie o arquivo `.env`
+
+Copie o arquivo modelo e renomeie para `.env`:
 
 ```bash
-cp .env.example .env        # Windows: copy .env.example .env
+cp .env.example .env
 ```
 
-Gere uma chave secreta e cole em `SECRET_KEY=` (sem aspas):
+No Windows, se o comando `cp` não funcionar:
+
+```cmd
+copy .env.example .env
+```
+
+Abra o `.env`. Ele contém:
+
+```
+SECRET_KEY=
+DEBUG=True
+```
+
+A `SECRET_KEY` está vazia de propósito. Ela precisa ser gerada por cada pessoa, porque nunca é enviada para o GitHub.
+
+### 5. Gere a sua `SECRET_KEY`
+
+Com o ambiente ativado, execute:
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-Mantenha `DEBUG=True` para uso local. O arquivo `.env` **não** vai para o GitHub.
+O terminal imprime uma chave aleatória, parecida com esta:
 
-> Sem `SECRET_KEY`, o projeto só inicia com `DEBUG=True` (usa uma chave temporária). Com `DEBUG=False` ele se recusa a iniciar sem a chave e sem `ALLOWED_HOSTS`.
+```
+django-insecure-9x#k2$m4v@q7w8e9r1t2y3u4i5o6p7a8s9d0f1g2h3j4k5l6
+```
 
-### 5. Crie o banco de dados e carregue os produtos
+### 6. Cole a chave no `.env`
+
+Copie a chave impressa e cole no arquivo, sem aspas e sem espaços:
+
+```
+SECRET_KEY=django-insecure-9x#k2$m4v@q7w8e9r1t2y3u4i5o6p7a8s9d0f1g2h3j4k5l6
+DEBUG=True
+```
+
+Cada pessoa pode usar a sua própria chave. O projeto funciona normalmente com chaves diferentes, pois ela serve apenas para assinar sessões e cookies.
+
+### 7. Crie o banco de dados
+
+O arquivo `db.sqlite3` também não vai para o GitHub. Cada máquina precisa criar o seu banco local:
 
 ```bash
 python manage.py migrate
+```
+
+### 8. Carregue os produtos do catálogo
+
+Como o banco começa vazio, carregue os produtos iniciais:
+
+```bash
 python manage.py loaddata produtos_iniciais
 ```
 
-O segundo comando cadastra os produtos do catálogo (Botijão P13 R$ 120,00, P45 R$ 335,00, Garrafão 10L R$ 11,00 e 20L R$ 15,00). Use-o somente em um banco sem produtos.
+Use esse comando somente uma vez, em um banco que ainda não tenha produtos.
 
-### 6. Crie o primeiro administrador
+### 9. Crie o usuário administrador
+
+O primeiro administrador é criado pelo terminal:
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Informe usuário, **e-mail** (o login é feito por e-mail) e senha. Todo superusuário é administrador da plataforma. Depois de entrar, use a tela **Usuários** para criar entregadores e outros administradores — clientes se cadastram sozinhos em `/cadastro/`.
+Informe nome de usuário, **e-mail** e senha quando o terminal solicitar. O login na plataforma é feito pelo e-mail, por isso ele é obrigatório. Todo superusuário já é administrador da plataforma.
 
-### 7. Rode o servidor
+Depois de entrar, o administrador usa a tela **Usuários** para cadastrar os entregadores. Os clientes se cadastram sozinhos pela página de cadastro.
+
+### 10. Rode o projeto
 
 ```bash
 python manage.py runserver
 ```
 
-Acesse http://localhost:8000/. O painel interno do Django (`/admin/`) existe, mas a administração do dia a dia é feita pelas telas da própria plataforma.
+Acesse http://localhost:8000/ no navegador.
 
-## Testes automatizados
+Para encerrar o servidor, pressione `CTRL + C` no terminal.
+
+## Como executar os testes
+
+O projeto possui testes automatizados que verificam o cadastro, o login, as permissões de cada perfil, o cadastro de produtos, os pedidos, a atribuição de entregadores e o fluxo completo da entrega:
 
 ```bash
 python manage.py test
 ```
 
-Os testes cobrem cadastro, login/logout (inclusive bloqueio por tentativas excessivas e `next` seguro), permissões dos três perfis, proteção de rotas, CRUD de produtos, criação de pedidos, validações de valores extremos, atribuição de entregadores, transições de status, persistência e o fluxo completo cliente → administrador → entregador.
-
-Verificações adicionais úteis antes de entregar:
-
-```bash
-python manage.py check
-python manage.py makemigrations --check --dry-run
-```
+Ao final, o terminal deve mostrar `OK`.
 
 ## Segurança
 
-- Senhas guardadas com hash; proteção CSRF em todos os formulários (inclusive logout, que só aceita POST).
-- Validação de dados no servidor (formulários e modelos); consultas feitas pelo ORM (sem SQL montado à mão).
-- E-mail único (validado no formulário e por índice no banco).
-- Limite de tentativas de login (5 por IP/e-mail, bloqueio de 15 minutos).
-- Autorização por perfil em todas as ações; entregadores só acessam pedidos atribuídos a eles.
-- Segredos somente no `.env` (ignorado pelo Git). Em produção, use `DEBUG=False`, defina `ALLOWED_HOSTS` e use HTTPS.
+- Senhas armazenadas com criptografia (hash).
+- Proteção contra ataques CSRF em todos os formulários.
+- Validação dos dados no servidor.
+- Bloqueio temporário após tentativas excessivas de login.
+- Permissões por perfil verificadas no servidor.
+- Chave secreta e configurações sensíveis guardadas no arquivo `.env`, que não vai para o GitHub.
 
 ## Estrutura do projeto
 
+O projeto utiliza a organização de arquivos do Django, com templates para as páginas HTML e arquivos estáticos para a estilização e o JavaScript.
+
+A estrutura geral inclui:
+
 ```text
-.
-├── manage.py
-├── requirements.txt
-├── .env.example            # modelo de variáveis de ambiente (sem segredos)
+Plataforma-de-Gerenciamento-e-Vendas-de-Gas-e-agua/
+│
+├── pedidos/              (pedidos, itens, atribuição e status)
+├── produtos/             (catálogo e gerenciamento de produtos)
+├── usuarios/             (login, cadastro, perfis e permissões)
+│
+├── setup/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── pedidos.js
+│
+├── Templates/
+│
+├── .env.example
 ├── .gitignore
-├── setup/                  # configurações do projeto (settings, urls, wsgi/asgi)
-├── usuarios/               # login, cadastro, perfis, permissões, gestão de usuários
-├── produtos/               # catálogo e CRUD de produtos (+ fixtures/produtos_iniciais.json)
-├── pedidos/                # pedidos, itens, atribuição de entregador e status
-├── Templates/              # base.html e templates das páginas (herdam de base.html)
-└── static/
-    ├── css/style.css       # estilos de todas as páginas (responsivo)
-    └── js/pedidos.js       # interações da tela de pedidos
+├── manage.py
+├── README.md
+└── requirements.txt
 ```
 
-## Entrega pelo GitHub
-
-1. Confirme que `.env`, `db.sqlite3` e `venv/` **não** aparecem em `git status` (estão no `.gitignore`).
-2. Rode `python manage.py test` e confira que tudo passa.
-3. Envie o código: `git add . && git commit -m "Versão final" && git push`.
-4. Crie a tag da versão estável e envie-a:
-
-```bash
-git tag -a v1.0.0 -m "Versão 1.0.0 - entrega final"
-git push origin v1.0.0
-```
+Os arquivos `.env`, `db.sqlite3` e a pasta `venv/` são criados em cada máquina e não são enviados para o GitHub.
 
 ## Integrantes
 
@@ -175,4 +324,12 @@ git push origin v1.0.0
 
 ## Instituição
 
-Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN) — Curso Técnico em Informática.
+Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN).
+
+Curso Técnico em Informática.
+
+## Status do projeto
+
+**Versão 1.0.0 — concluído.**
+
+A plataforma conta com cadastro e login, controle de acesso por perfil, gerenciamento de produtos e usuários, realização e acompanhamento de pedidos, atribuição de entregadores e atualização do status das entregas.

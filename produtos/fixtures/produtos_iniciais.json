@@ -3,7 +3,7 @@
   "model": "produtos.produto",
   "pk": 1,
   "fields": {
-    "nome": "Recarga Glp botij„o",
+    "nome": "Recarga Glp botij√£o",
     "descricao": "13kg (p13)",
     "preco": "110.00",
     "ativo": true
@@ -13,7 +13,7 @@
   "model": "produtos.produto",
   "pk": 2,
   "fields": {
-    "nome": "Glp botij„o",
+    "nome": "Glp botij√£o",
     "descricao": "13kg + vasilhame",
     "preco": "290.00",
     "ativo": true
@@ -23,7 +23,7 @@
   "model": "produtos.produto",
   "pk": 3,
   "fields": {
-    "nome": "¡gua mineral",
+    "nome": "√Ågua mineral",
     "descricao": "20 litros",
     "preco": "7.00",
     "ativo": true
@@ -33,7 +33,7 @@
   "model": "produtos.produto",
   "pk": 4,
   "fields": {
-    "nome": "¡gua mineral + vasilhame",
+    "nome": "√Ågua mineral + vasilhame",
     "descricao": "20 litros",
     "preco": "25.00",
     "ativo": true
